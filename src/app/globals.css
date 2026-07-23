@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+/* Tell Tailwind that `dark:` variants key off the .dark class (next-themes) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------- */
+/*  Semantic tokens — these SWITCH between themes.                   */
+/*  Component classes (bg-ink, text-chalk, …) read them, so the      */
+/*  whole UI re-themes with zero component changes.                  */
+/* ---------------------------------------------------------------- */
+:root,
+.light {
+  --bg: #ffffff;
+  --bg-soft: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fbfbfc;
+  --line: #e7e7ec;
+  --line-strong: #d4d4dc;
+  --mist: #5b5b68;
+  --chalk: #0b0b10;
+  /* Aurora tint stops — restrained iris, airier in light mode */
+  --aurora-1: rgba(111, 107, 255, 0.16);
+  --aurora-2: rgba(120, 130, 160, 0.10);
+  --aurora-3: rgba(58, 232, 200, 0.10);
+  --shadow-color: 240 24% 40%;
+}
+
+.dark {
+  /* Warm-neutral near-black (removed the blue cast) — reads more expensive. */
+  --bg: #08080b;
+  --bg-soft: #0c0c10;
+  --surface: #121217;
+  --surface-2: #17171e;
+  --line: #24242c;
+  --line-strong: #34343f;
+  --mist: #97979f;
+  --chalk: #f4f4f6;
+  /* Aurora is now near-monochrome with a single restrained iris breath. */
+  --aurora-1: rgba(111, 107, 255, 0.20);
+  --aurora-2: rgba(120, 130, 160, 0.10);
+  --aurora-3: rgba(58, 232, 200, 0.08);
+  --shadow-color: 250 20% 2%;
+}
+
+@theme inline {
+  /* Semantic (theme-aware) */
+  --color-ink: var(--bg);
+  --color-ink-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-mist: var(--mist);
+  --color-chalk: var(--chalk);
+
+  /* Brand accents — fixed in both themes.
+     NEW identity: `iris` is the single signature accent; the rest are kept
+     for the 3D scene + legacy sections and used sparingly. */
+  --color-iris: #6f6bff;
+  --color-iris-soft: #9b98ff;
+  --color-mint: #3ae8c8;
+  --color-violet: #7c3aed;
+  --color-indigo: #4f46e5;
+  --color-cyan: #06b6d4;
+  --color-pink: #ec4899;
+
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+
+  /* Premium easings — one source of truth (JS mirrors these) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Layered shadows — soft, tinted, physically-plausible */
+  --shadow-sm: 0 1px 2px -1px hsl(var(--shadow-color) / 0.4);
+  --shadow-md:
+    0 4px 12px -4px hsl(var(--shadow-color) / 0.35),
+    0 8px 30px -12px hsl(var(--shadow-color) / 0.30);
+  --shadow-lg:
+    0 12px 28px -8px hsl(var(--shadow-color) / 0.45),
+    0 30px 70px -24px hsl(var(--shadow-color) / 0.45);
+  --shadow-glow-violet: 0 0 60px -12px rgba(124, 58, 237, 0.55);
+  --shadow-glow-cyan: 0 0 50px -14px rgba(6, 182, 212, 0.5);
+  --shadow-glow-iris: 0 0 60px -14px rgba(111, 107, 255, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smoothing */
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--chalk);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv01", "cv11";
+  transition: background-color 0.5s var(--ease-out-quint),
+    color 0.5s var(--ease-out-quint);
+}
+
+/* Premium display type: tighter tracking + optical sizing */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+/* Hide native cursor on devices that support the custom one */
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor,
+  body.custom-cursor * {
+    cursor: none;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-indigo), var(--color-violet));
+  border-radius: 9px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(var(--color-cyan), var(--color-violet));
+}
+
+::selection {
+  background: var(--color-violet);
+  color: #fff;
+}
+
+/* Respect keyboard users — never remove focus, refine it */
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- */
+/*  Utilities                                                        */
+/* ---------------------------------------------------------------- */
+@layer utilities {
+  /* Balanced multi-line headings */
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Disciplined 3-stop iris wash (was a 4-colour rainbow). Reserved for a
+     single accented word, never whole headings, in the new identity. */
+  .gradient-text {
+    background: linear-gradient(
+      100deg,
+      var(--color-iris-soft),
+      var(--color-iris) 45%,
+      var(--color-mint)
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: text-shimmer 8s linear infinite;
+  }
+
+  /* Editorial hairline label with a leading rule — used by eyebrows. */
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--mist);
+  }
+
+  /* Iris-tinted glow for primary actions only. */
+  .glow-iris {
+    box-shadow: var(--shadow-glow-iris);
+  }
+
+  /* Fine architectural grid — tighter + fainter than the old 64px lines. */
+  .grid-fine {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--chalk) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--chalk) 4%, transparent) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  /* Frosted panel — layered highlight + soft depth for real glass */
+  .glass {
+    background: color-mix(in srgb, var(--chalk) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 10%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in srgb, var(--chalk) 8%, transparent),
+      var(--shadow-md);
+  }
+
+  /* Brighter, edge-lit glass for feature cards */
+  .glass-strong {
+    background: color-mix(in srgb, var(--chalk) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 14%, transparent);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in srgb, var(--chalk) 12%, transparent),
+      var(--shadow-lg);
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--chalk) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--chalk) 5%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .glow {
+    box-shadow: var(--shadow-glow-violet);
+  }
+  .glow-cyan {
+    box-shadow: var(--shadow-glow-cyan);
+  }
+
+  /* Animated conic border — put on a wrapper, content sits inside */
+  .border-gradient {
+    position: relative;
+    isolation: isolate;
+  }
+  .border-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      transparent 55%,
+      var(--color-iris-soft),
+      var(--color-iris),
+      var(--color-mint),
+      transparent 95%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out-quint);
+    animation: border-spin 6s linear infinite;
+    z-index: -1;
+  }
+  .border-gradient:hover::before,
+  .border-gradient:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Subtle animated film grain overlay */
+  .grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain-shift 0.8s steps(4) infinite;
+    will-change: transform;
+  }
+}
+
+/* Register the conic angle so it can animate */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------------------------------------------------------------- */
+/*  Keyframes                                                        */
+/* ---------------------------------------------------------------- */
+@keyframes text-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes border-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@keyframes aurora-drift {
+  0%   { transform: translate3d(-8%, -6%, 0) scale(1);   }
+  33%  { transform: translate3d(6%, 8%, 0)   scale(1.15); }
+  66%  { transform: translate3d(-4%, 10%, 0) scale(0.95); }
+  100% { transform: translate3d(-8%, -6%, 0) scale(1);   }
+}
+
+@keyframes grain-shift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-4%, 3%); }
+  50%  { transform: translate(3%, -4%); }
+  75%  { transform: translate(-3%, -2%); }
+  100% { transform: translate(2%, 4%); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-24px) rotate(8deg); }
+}
+
+@keyframes marquee-l { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes marquee-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* Subtle continuous drift for the ambient grid (background enhancement). */
+@keyframes grid-pan {
+  from { background-position: 0 0; }
+  to   { background-position: 42px 42px; }
+}
+
+/* Reveal helper (framer-motion drives the rest) */
+.will-reveal {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .gradient-text,
+  .grain,
+  .border-gradient::before {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
